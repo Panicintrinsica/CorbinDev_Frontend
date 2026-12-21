@@ -14,7 +14,8 @@ import { AdminProjectService } from '../admin-project.service';
 import { AdminSkillService } from '../admin-skill.service';
 import { ProjectGalleryComponent } from '../../projects/components/project-gallery/project-gallery.component';
 import { GalleryEditorComponent } from '../components/gallery-editor/gallery-editor.component';
-import type { GalleryItem } from '../../../models/gallery.model';
+import { thumbnailOf, type GalleryItem } from '../../../models/gallery.model';
+import { resolveMediaUrl } from '../../../services/media.service';
 import { EditorComponent } from '../components/editor/editor.component';
 import { UiBlocksComponent } from '../../blog/components/ui-blocks/ui-blocks.component';
 import { TagComponent } from '../../ui/ui-tag/tag.component';
@@ -205,7 +206,27 @@ export class ProjectEditorComponent implements OnInit {
     this.dirty.set(true);
   }
 
+  /** Gallery images that can be chosen as the project thumbnail. */
+  readonly thumbnailChoices = computed(() =>
+    this.gallery().flatMap((item) =>
+      item.type === 'image'
+        ? [{ value: item.image.url, src: resolveMediaUrl(thumbnailOf(item.image).url), caption: item.caption }]
+        : [],
+    ),
+  );
+
+  chooseThumbnail(value: string): void {
+    this.thumbnail.set(this.thumbnail() === value ? '' : value);
+    this.dirty.set(true);
+  }
+
   onGalleryChange(items: GalleryItem[]): void {
+    // A thumbnail picked from the gallery must not outlive its image.
+    const current = this.thumbnail();
+    if (current && this.gallery().some((i) => i.type === 'image' && i.image.url === current)
+        && !items.some((i) => i.type === 'image' && i.image.url === current)) {
+      this.thumbnail.set('');
+    }
     this.gallery.set(items);
     this.dirty.set(true);
   }

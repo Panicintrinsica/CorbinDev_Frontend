@@ -130,6 +130,28 @@
         />
       </mat-form-field>
 
+      @if (thumbnailChoices().length > 0) {
+        <fieldset class="thumbnail-picker full-width">
+          <legend>Thumbnail from gallery</legend>
+          <div class="thumbnail-choices">
+            @for (choice of thumbnailChoices(); track $index) {
+              <button
+                type="button"
+                class="thumbnail-choice"
+                [class.selected]="thumbnail() === choice.value"
+                [attr.aria-pressed]="thumbnail() === choice.value"
+                [attr.aria-label]="choice.caption || 'Gallery image ' + ($index + 1)"
+                [title]="choice.caption"
+                (click)="chooseThumbnail(choice.value)"
+              >
+                <img [src]="choice.src" alt="" loading="lazy" />
+              </button>
+            }
+          </div>
+          <small>Select an image to use it as the project thumbnail; select it again to clear.</small>
+        </fieldset>
+      }
+
       <mat-form-field appearance="outline" class="field-thumbnail">
         <mat-label>Thumbnail URL</mat-label>
         <input

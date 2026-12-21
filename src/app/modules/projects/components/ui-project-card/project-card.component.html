@@ -8,7 +8,14 @@
 
   <div class="project-card-grid">
     <div class="image">
-      @if (project().thumbnail){
+      @if (project().thumbnail && isUploaded()) {
+        <img [src]="thumbnailSrc()"
+             class="project-thumbnail"
+             width="320"
+             height="180"
+             decoding="async"
+             alt="Logo or photo of the project">
+      } @else if (project().thumbnail) {
         <img [ngSrc]="'assets/thumbnails/' + project().thumbnail + '.webp'"
              class="project-thumbnail"
              width="320"

@@ -6,7 +6,7 @@ import { youTubeThumbnail } from '../../../../util/youtube';
 import { GalleryLightboxComponent } from './gallery-lightbox.component';
 
 /**
- * A project's gallery: a row of thumbnails, each at its own aspect ratio. Choosing
+ * A project's gallery: a grid of equally sized thumbnail cards, each with its caption. Choosing
  * one opens it large over a dimmed page (see `GalleryLightboxComponent`).
  *
  * The grid only ever loads the thumbnail rung; the full-size file is requested when
@@ -21,7 +21,7 @@ import { GalleryLightboxComponent } from './gallery-lightbox.component';
     @if (items().length > 0) {
       <ul class="gallery" aria-label="Project gallery">
         @for (item of items(); track $index) {
-          <li [style.--ratio]="ratio(item)">
+          <li>
             <button type="button" (click)="open($index)" [attr.aria-label]="'View: ' + item.caption">
               <img
                 [src]="thumb(item).url"
@@ -43,41 +43,56 @@ import { GalleryLightboxComponent } from './gallery-lightbox.component';
   `,
   styles: `
     .gallery {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+      gap: 1rem;
       margin: 0;
       padding: 0;
       list-style: none;
     }
-    /* Justified rows: each item grows in proportion to its aspect ratio, so every
-       thumbnail in a row ends up the same height without cropping or distortion. */
+    /* Each item is a small card: thumbnail and caption share one surface. */
     li {
-      flex: calc(var(--ratio) * 100) 1 calc(var(--ratio) * 9rem);
-      max-width: calc(var(--ratio) * 16rem);
-      min-width: 8rem;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
+    li::marker,
+    li::before {
+      content: none;
+    }
+    li:hover,
+    li:focus-within {
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    /* Every thumbnail gets the same 4:3 frame; the image is cropped to fill it. */
     button {
       position: relative;
       display: block;
       width: 100%;
-      aspect-ratio: var(--ratio);
+      aspect-ratio: 4 / 3;
       padding: 0;
       border: 0;
-      border-radius: 6px;
       overflow: hidden;
       cursor: zoom-in;
       background: rgba(255, 255, 255, 0.06);
     }
     button:focus-visible {
       outline: 2px solid var(--accent, currentColor);
-      outline-offset: 2px;
+      outline-offset: -2px;
     }
     img {
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: cover; /* the box already has the image's own ratio: nothing is cropped */
+      object-fit: cover;
       transition: transform 0.2s ease;
     }
     button:hover img {
@@ -99,10 +114,13 @@ import { GalleryLightboxComponent } from './gallery-lightbox.component';
       pointer-events: none;
     }
     .caption {
-      margin: 0.35rem 0 0;
-      font-size: 0.8rem;
-      line-height: 1.3;
-      opacity: 0.8;
+      flex: 1;
+      margin: 0;
+      padding: 0.6rem 0.75rem 0.7rem;
+      font-size: 0.85rem;
+      line-height: 1.35;
+      opacity: 0.85;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
   `,
 })
@@ -115,13 +133,6 @@ export class ProjectGalleryComponent {
     if (item.type === 'video') return { url: youTubeThumbnail(item.videoId), width: 320, height: 180 };
     const thumb = thumbnailOf(item.image);
     return { ...thumb, url: resolveMediaUrl(thumb.url) };
-  }
-
-  /** width / height; an image without recorded dimensions is treated as 4:3. */
-  protected ratio(item: GalleryItem): number {
-    if (item.type === 'video') return 16 / 9;
-    const { width, height } = item.image;
-    return width && height ? width / height : 4 / 3;
   }
 
   protected open(index: number): void {
