@@ -28,6 +28,7 @@ import {
   type CvItemRef,
   type CvLayout,
   type CvSection,
+  type CvContactDisplay,
   type CvSectionKind,
 } from '../../../models/cv.model';
 import { fullSizeOf } from '../../../models/gallery.model';
@@ -267,6 +268,15 @@ export class AdminCvEditorComponent {
 
   patchSection(id: string, changes: Partial<CvSection>): void {
     this.mapSections((all) => all.map((s) => (s.id === id ? { ...s, ...changes } : s)));
+  }
+
+  /** The contact display for a section, mapping versions saved with the old checkboxes. */
+  contactMode(s: CvSection): CvContactDisplay {
+    const o = s.options;
+    if (o.contactDisplay) return o.contactDisplay;
+    if (o.iconOnly === true) return 'digital';
+    if (o.showIcons === true) return this.doc()?.layout === 'cv' ? 'full' : 'modern';
+    return 'simple';
   }
 
   patchOptions(id: string, changes: Partial<CvSection['options']>): void {

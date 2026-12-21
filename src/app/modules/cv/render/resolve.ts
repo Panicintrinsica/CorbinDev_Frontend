@@ -2,6 +2,7 @@ import type {
   CvBasics,
   CvColumn,
   CvContact,
+  CvContactDisplay,
   CvData,
   CvDocument,
   CvSection,
@@ -15,6 +16,12 @@ export interface ContactView {
   icon: string;
   /** Show the icon alone; `label` and `text` then only name it. */
   iconOnly: boolean;
+  /** Show the label ("Email") ahead of the value. */
+  showLabel: boolean;
+  /** Show the value ("me@example.com"). False only in icon-only mode. */
+  showValue: boolean;
+  /** Icon size multiplier, applied in icon-only mode. */
+  iconScale: number;
   label: string;
   text: string;
   url: string;
@@ -167,12 +174,29 @@ function contactLabel(c: CvContact): string {
   return c.label || c.type.charAt(0).toUpperCase() + c.type.slice(1);
 }
 
-function contactViews(section: CvSection, basics: CvBasics): ContactView[] {
-  const iconOnly = section.options.iconOnly === true;
-  const icons = iconOnly || section.options.showIcons === true;
+/**
+ * full = icon + label + value, simple = label + value, modern = icon + value,
+ * digital = icon only. Versions saved before `contactDisplay` existed map from the
+ * old flags, keeping their look: the sidebar always showed labels, the header never did.
+ */
+function contactDisplay(section: CvSection, sidebar: boolean): CvContactDisplay {
+  const chosen = section.options.contactDisplay;
+  if (chosen) return chosen;
+  if (section.options.iconOnly === true) return 'digital';
+  if (section.options.showIcons === true) return sidebar ? 'full' : 'modern';
+  return 'simple';
+}
+
+function contactViews(section: CvSection, basics: CvBasics, sidebar: boolean): ContactView[] {
+  const mode = contactDisplay(section, sidebar);
+  const icons = mode !== 'simple';
+  const scale = Number(section.options.iconScale);
   return select(section, basics.contacts, (c) => c.id).map(({ row: c }) => ({
     icon: icons ? c.type : '',
-    iconOnly,
+    iconOnly: mode === 'digital',
+    showLabel: mode === 'full' || mode === 'simple',
+    showValue: mode !== 'digital',
+    iconScale: Number.isFinite(scale) && scale > 0 ? Math.min(3, Math.max(0.5, scale)) : 1,
     label: contactLabel(c),
     text: c.value,
     url: c.url || (c.type === 'email' ? `mailto:${c.value}` : c.type === 'phone' ? `tel:${c.value.replace(/[^\d+]/g, '')}` : ''),
@@ -211,7 +235,7 @@ export function resolveDocument(doc: CvDocument, data: CvData, options: ResolveO
 
     switch (section.kind) {
       case 'header': {
-        const contacts = contactViews(section, data.basics);
+        const contacts = contactViews(section, data.basics, !single);
         const showPhoto = section.options.showPhoto ? photo : null;
         if (single) {
           blocks.push({

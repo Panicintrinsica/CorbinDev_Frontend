@@ -285,22 +285,31 @@
                         />
                         Show my profile picture
                       </label>
-                      <label class="cva-check">
-                        <input
-                          type="checkbox"
-                          [checked]="s.options.showIcons === true"
-                          (change)="patchOptions(s.id, { showIcons: $any($event.target).checked })"
-                        />
-                        Show an icon beside each contact
+                      <label>
+                        <span>Contact display</span>
+                        <select
+                          [ngModel]="contactMode(s)"
+                          (ngModelChange)="patchOptions(s.id, { contactDisplay: $event, iconOnly: $event === 'digital', showIcons: $event === 'full' || $event === 'modern' })"
+                        >
+                          <option value="full">Full — icons, labels and values</option>
+                          <option value="simple">Simple — labels and values</option>
+                          <option value="modern">Modern — icons and values</option>
+                          <option value="digital">Digital — icons only (links still work)</option>
+                        </select>
                       </label>
-                      <label class="cva-check">
-                        <input
-                          type="checkbox"
-                          [checked]="s.options.iconOnly === true"
-                          (change)="patchOptions(s.id, { iconOnly: $any($event.target).checked })"
-                        />
-                        Icons only (no contact text; links still work)
-                      </label>
+                      @if (contactMode(s) === 'digital') {
+                        <label>
+                          <span>Icon size ({{ s.options.iconScale ?? 1 }}×)</span>
+                          <input
+                            type="range"
+                            min="0.5"
+                            max="3"
+                            step="0.1"
+                            [ngModel]="s.options.iconScale ?? 1"
+                            (ngModelChange)="patchOptions(s.id, { iconScale: +$event })"
+                          />
+                        </label>
+                      }
                       <p class="hint">
                         Name and headline come from your
                         <a routerLink="/admin/cv/basics">personal details</a>, as do the contacts: choose and order

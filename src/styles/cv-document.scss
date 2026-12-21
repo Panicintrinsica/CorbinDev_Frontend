@@ -365,22 +365,35 @@
   > * + *::before {
     content: none;
   }
+  align-items: center;
+  justify-content: center;
   .cvd-contact-icon {
-    width: 1.6em;
-    height: 1.6em;
+    width: calc(1.6em * var(--cv-icon-scale, 1));
+    height: calc(1.6em * var(--cv-icon-scale, 1));
     margin-right: 0;
     vertical-align: middle;
   }
 }
+.cvd-contact-label-inline {
+  margin-right: 0.3em;
+  color: var(--cv-muted);
+}
+// Icon-only sidebar: icons are centred in the column and sized by --cv-icon-scale.
 .cvd-contacts.is-icons {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
   gap: 0.5em;
   .cvd-contact {
     margin-bottom: 0;
   }
   .cvd-photo {
     flex-basis: 100%;
+  }
+  .cvd-contact-icon {
+    width: calc(1.5em * var(--cv-icon-scale, 1));
+    height: calc(1.5em * var(--cv-icon-scale, 1));
   }
 }
 .cvd-contacts .cvd-contact-icon {

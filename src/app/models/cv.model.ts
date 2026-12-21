@@ -44,10 +44,17 @@ export interface CvSection {
     showHeading?: boolean;
     /** Header only: a coloured icon beside each contact. */
     showIcons?: boolean;
-    /** Header only: show just the icons, with no contact text. */
+    /** Legacy: superseded by `contactDisplay: 'digital'`. */
     iconOnly?: boolean;
+    /** Header/contacts: which of icon, label and value to show. */
+    contactDisplay?: CvContactDisplay;
+    /** Icon size multiplier (0.5–3) in `digital` mode. Default 1. */
+    iconScale?: number;
   };
 }
+
+/** full: icon + label + value; simple: label + value; modern: icon + value; digital: icon only. */
+export type CvContactDisplay = 'full' | 'simple' | 'modern' | 'digital';
 
 export interface CvCoverLetter {
   enabled: boolean;

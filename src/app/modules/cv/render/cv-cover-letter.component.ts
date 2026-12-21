@@ -43,14 +43,17 @@ import { resolveDocument, type ContactView } from './resolve';
               <div class="cvd-headline">{{ basics().headline }}</div>
             }
             @if (contacts().length) {
-              <div class="cvd-contact-line" [class.is-icons]="contacts()[0]?.iconOnly">
+              <div class="cvd-contact-line" [class.is-icons]="contacts()[0]?.iconOnly" [style.--cv-icon-scale]="contacts()[0]?.iconScale">
                 @for (c of contacts(); track $index) {
                   @if (c.url) {
                     <a [href]="c.url" [attr.aria-label]="c.iconOnly ? c.label + ': ' + c.text : null" [attr.title]="c.iconOnly ? c.text : null">
                       @if (c.icon) {
                         <img class="cvd-contact-icon" [src]="'assets/contacts/' + c.icon + '.svg'" alt="" />
                       }
-                      @if (!c.iconOnly) {
+                      @if (c.showLabel) {
+                        <span class="cvd-contact-label-inline">{{ c.label }}:</span>
+                      }
+                      @if (c.showValue) {
                         {{ c.text }}
                       }
                     </a>
@@ -59,7 +62,10 @@ import { resolveDocument, type ContactView } from './resolve';
                       @if (c.icon) {
                         <img class="cvd-contact-icon" [src]="'assets/contacts/' + c.icon + '.svg'" alt="" />
                       }
-                      @if (!c.iconOnly) {
+                      @if (c.showLabel) {
+                        <span class="cvd-contact-label-inline">{{ c.label }}:</span>
+                      }
+                      @if (c.showValue) {
                         {{ c.text }}
                       }
                     </span>

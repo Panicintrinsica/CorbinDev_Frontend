@@ -34,7 +34,7 @@
             <div class="cvd-location">{{ b.location }}</div>
           }
           @if (b.contacts.length || (b.location && !isCv())) {
-            <div class="cvd-contact-line" [class.is-icons]="b.contacts[0]?.iconOnly">
+            <div class="cvd-contact-line" [class.is-icons]="b.contacts[0]?.iconOnly" [style.--cv-icon-scale]="b.contacts[0]?.iconScale">
               @if (b.location && !isCv()) {
                 <span>{{ b.location }}</span>
               }
@@ -44,7 +44,10 @@
                     @if (c.icon) {
                       <img class="cvd-contact-icon" [src]="'assets/contacts/' + c.icon + '.svg'" alt="" />
                     }
-                    @if (!c.iconOnly) {
+                    @if (c.showLabel) {
+                      <span class="cvd-contact-label-inline">{{ c.label }}:</span>
+                    }
+                    @if (c.showValue) {
                       {{ c.text }}
                     }
                   </a>
@@ -53,7 +56,10 @@
                     @if (c.icon) {
                       <img class="cvd-contact-icon" [src]="'assets/contacts/' + c.icon + '.svg'" alt="" />
                     }
-                    @if (!c.iconOnly) {
+                    @if (c.showLabel) {
+                      <span class="cvd-contact-label-inline">{{ c.label }}:</span>
+                    }
+                    @if (c.showValue) {
                       {{ c.text }}
                     }
                   </span>
@@ -65,7 +71,7 @@
       }
 
       @case ('contacts') {
-        <div class="cvd-contacts" [class.is-icons]="b.iconOnly">
+        <div class="cvd-contacts" [class.is-icons]="b.iconOnly" [style.--cv-icon-scale]="b.contacts[0]?.iconScale">
           @if (b.photo) {
             <img class="cvd-photo" [src]="b.photo" alt="" />
           }
@@ -84,7 +90,9 @@
                   <img class="cvd-contact-icon" [src]="'assets/contacts/' + c.icon + '.svg'" alt="" />
                 }
                 <div class="cvd-contact-body">
-                  <span class="cvd-contact-label">{{ c.label }}</span>
+                  @if (c.showLabel) {
+                    <span class="cvd-contact-label">{{ c.label }}</span>
+                  }
                   @if (c.url) {
                     <a [href]="c.url">{{ c.text }}</a>
                   } @else {
