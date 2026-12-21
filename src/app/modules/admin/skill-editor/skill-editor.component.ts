@@ -48,6 +48,8 @@ export class AdminSkillEditorComponent implements OnInit {
   readonly group = signal('General');
   readonly acquired = signal('');
   readonly proficiency = signal('Intermediate');
+  /** Skill points, 0–100. Drives the CV's level bars and dots (one dot per 20). */
+  readonly level = signal(40);
   readonly link = signal('');
   readonly logo = signal('');
   readonly uploadingLogo = signal(false);
@@ -139,6 +141,11 @@ export class AdminSkillEditorComponent implements OnInit {
     this.group.set(skill.group ?? 'General');
     this.acquired.set(skill.acquired ?? '');
     this.proficiency.set(skill.proficiency ?? 'Intermediate');
+    // Skills saved while level was derived from proficiency carry that value already;
+    // fall back to the derivation only when none is stored.
+    this.level.set(
+      skill.level ? clampLevel(skill.level) : Math.max(0, this.proficiencies.indexOf(this.proficiency())) * 20,
+    );
     this.link.set(skill.link ?? '');
     this.logo.set(skill.logo ?? '');
     this.isFeatured.set(skill.isFeatured ?? false);
@@ -185,8 +192,7 @@ export class AdminSkillEditorComponent implements OnInit {
       group: this.group(),
       acquired: this.acquired() || undefined,
       proficiency: this.proficiency() || undefined,
-      // Legacy numeric field kept for API compatibility; derived from proficiency.
-      level: Math.max(0, this.proficiencies.indexOf(this.proficiency())) * 20,
+      level: clampLevel(this.level()),
       link: (this.link() ?? '').trim() || undefined,
       logo: (this.logo() ?? '').trim() || undefined,
       content: body ?? undefined,
@@ -218,6 +224,11 @@ export class AdminSkillEditorComponent implements OnInit {
       },
     });
   }
+}
+
+function clampLevel(value: unknown): number {
+  const n = Math.round(Number(value));
+  return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0;
 }
 
 function describe(error: unknown): string {
