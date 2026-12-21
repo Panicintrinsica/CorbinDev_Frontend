@@ -13,7 +13,11 @@ const serverDistFolder = dirname(fileURLToPath(import.meta.url));
 const browserDistFolder = resolve(serverDistFolder, '../browser');
 
 const app = express();
-const angularApp = new AngularNodeAppEngine();
+// Angular refuses requests whose Host header it doesn't know (SSRF protection). Add any
+// further public hostnames here, or via the NG_ALLOWED_HOSTS environment variable.
+const angularApp = new AngularNodeAppEngine({
+  allowedHosts: ['corbin.dev', 'www.corbin.dev', 'localhost'],
+});
 
 /**
  * Example Express Rest API endpoints can be defined here.
