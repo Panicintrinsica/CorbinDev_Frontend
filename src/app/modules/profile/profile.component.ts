@@ -78,7 +78,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
       DEFAULT_SECTIONS.map(({ id, title, asset }) => ({ id, title, asset: assetPath(asset) })),
   );
 
-  selection = signal('');
+  /** The id of the Biography tab, which comes first and is shown by default. */
+  readonly biographyTab = 'biography';
+  selection = signal(this.biographyTab);
   private intervalId?: number;
 
   constructor(

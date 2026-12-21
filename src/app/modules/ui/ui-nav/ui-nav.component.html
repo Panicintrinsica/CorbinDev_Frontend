@@ -5,6 +5,7 @@
   <button mat-button routerLink="/blog" class="nav-button">Blog</button>
   <button mat-button routerLink="/projects" class="nav-button">Projects</button>
   <button mat-button routerLink="/profile" class="nav-button">Profile</button>
+  <button mat-button routerLink="/cv" class="nav-button">CV</button>
 
   @if (this.isAdmin()) {
     <button mat-button routerLink="/admin" class="nav-button">Admin</button>
@@ -20,6 +21,7 @@
     <button mat-menu-item routerLink="/blog" >Blog</button>
     <button mat-menu-item routerLink="/projects">Projects</button>
     <button mat-menu-item routerLink="/profile">Profile</button>
+    <button mat-menu-item routerLink="/cv">CV</button>
 
     @if (this.isAdmin()) {
       <button mat-menu-item routerLink="/admin">Admin</button>

@@ -1,0 +1,539 @@
+/*
+ * The CV / resume sheets. Global on purpose: the same markup is rendered by the
+ * public CV page, the admin preview and the cover letter, and it has to look the
+ * same in all three and on paper.
+ *
+ * Sizes are in em so a version's text scale (--cv-scale) moves everything together;
+ * the sheet itself is in millimetres so the preview is the paper.
+ */
+
+@font-face {
+  font-family: 'Tienne';
+  src: url('../assets/fonts/Tienne-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Tienne';
+  src: url('../assets/fonts/Tienne-Bold.ttf') format('truetype');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Hurricane';
+  src: url('../assets/fonts/Hurricane-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.cvd-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.cvd-sheet {
+  --cv-a: var(--cv-accent);
+
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--cv-paper-w);
+  height: var(--cv-paper-h);
+  overflow: hidden;
+  background: var(--cv-paper);
+  color: var(--cv-ink);
+  font-family: var(--cv-font-body);
+  font-size: calc(10pt * var(--cv-scale, 1));
+  line-height: 1.4;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  // The target is a PDF: keep every background and colour exactly as designed.
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+  break-after: page;
+  break-inside: avoid;
+
+  &:last-child {
+    break-after: auto;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  // The site's global rules (typography.scss / main.scss) colour paragraphs, labels, marks and
+  // list bullets with dark-mode-only site variables. Inside a sheet, colour comes from the
+  // theme's --cv-* variables alone, so it follows the Digital/Printable switch.
+  p,
+  .text,
+  span.label,
+  ul ul {
+    color: inherit;
+  }
+  mark {
+    background-color: color-mix(in srgb, var(--cv-a) 22%, transparent);
+    color: inherit;
+  }
+  li::before,
+  ul > li::before,
+  ul ul li::before,
+  ul li ul > li::before,
+  ul ul ul li::before,
+  ul li ul ul li::before {
+    color: var(--cv-a);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+
+  // --- Regions -------------------------------------------------------------------------
+  &.is-resume .cvd-col {
+    height: 100%;
+    padding: var(--cv-pad-y) 16mm;
+  }
+
+  &.is-cv {
+    display: grid;
+    grid-template-columns: 33% 1fr;
+  }
+  &.is-cv .cvd-side {
+    --cv-side-pad-x: 8mm;
+    --cv-a: var(--cv-side-accent, var(--cv-accent));
+    --cv-muted: var(--cv-side-muted);
+    --cv-rule: color-mix(in srgb, var(--cv-side-ink) 28%, transparent);
+    --cv-tag-bg: color-mix(in srgb, var(--cv-side-ink) 14%, transparent);
+
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    padding: var(--cv-pad-y) var(--cv-side-pad-x);
+    background: var(--cv-side-bg);
+    color: var(--cv-side-ink);
+    box-shadow: 3px 0 6px rgba(0, 0, 0, 0.2);
+  }
+  &.is-cv .cvd-main {
+    height: 100%;
+    padding: var(--cv-pad-y) 13mm var(--cv-pad-y) 11mm;
+  }
+}
+
+// --- Blocks ------------------------------------------------------------------------------
+.cvd-block {
+  // Padding rather than margin, so a block's measured height includes its spacing.
+  padding-bottom: 0.95em;
+  break-inside: avoid;
+
+  markdown {
+    display: block;
+  }
+  .cvd-md p {
+    margin: 0 0 0.4em;
+  }
+  .cvd-md ul,
+  .cvd-md ol {
+    margin: 0.2em 0 0;
+    padding-left: 1.2em;
+  }
+  .cvd-md li {
+    margin: 0.12em 0;
+  }
+  .cvd-md > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.cvd-h {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  margin: 0 0 0.55em;
+  padding-bottom: 0.22em;
+  border-bottom: 1px solid var(--cv-rule);
+  color: var(--cv-a);
+  font-family: var(--cv-font-head);
+  font-size: 1.08em;
+  font-weight: 700;
+  letter-spacing: var(--cv-head-spacing);
+  text-transform: var(--cv-head-transform);
+
+  .cvd-h-prefix {
+    opacity: 0.45;
+    font-weight: 400;
+  }
+}
+
+.cvd-sheet[data-header-style='banner'] {
+  .cvd-h {
+    padding: 1.6mm 2.5mm;
+    border-bottom: none;
+    background: var(--cv-banner-bg);
+  }
+  .cvd-side .cvd-h {
+    margin-inline: calc(-1 * var(--cv-side-pad-x));
+    padding: 1.6mm var(--cv-side-pad-x);
+    background: var(--cv-side-banner-bg);
+  }
+}
+
+.cvd-sheet[data-header-style='plain'] .cvd-h {
+  padding: 0;
+  border-bottom: none;
+  background: transparent;
+}
+
+.cvd-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+}
+.cvd-title {
+  font-weight: 700;
+}
+.cvd-dates {
+  flex: none;
+  color: var(--cv-muted);
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+.cvd-sub {
+  color: var(--cv-muted);
+  font-style: italic;
+}
+.cvd-notes {
+  margin-top: 0.25em;
+  color: var(--cv-muted);
+  font-size: 0.94em;
+}
+.cvd-body {
+  margin-top: 0.3em;
+}
+.cvd-small {
+  color: var(--cv-muted);
+  font-size: 0.9em;
+}
+.cvd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28em;
+  margin-top: 0.4em;
+}
+.cvd-chip {
+  padding: 0.08em 0.55em;
+  border-radius: 0.3em;
+  background: var(--cv-tag-bg);
+  font-size: 0.86em;
+}
+
+// --- Header & profile block ----------------------------------------------------------------
+.cvd-block.is-profile-block:first-child {
+  margin-top: calc(-1 * var(--cv-pad-y));
+}
+
+.cvd-header {
+  padding-bottom: 0.7em;
+
+  &.is-centered {
+    text-align: center;
+  }
+
+  .cvd-photo-wrap {
+    position: relative;
+    display: block;
+    width: 28mm;
+    height: 28mm;
+    margin: 0 auto 0.65em;
+    border-radius: 50%;
+    overflow: hidden;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 3px solid var(--cv-photo-frame);
+      border-radius: 50%;
+      box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+  }
+
+  &.is-sidebar .cvd-photo-wrap {
+    width: 48mm;
+    height: 48mm;
+    max-width: 100%;
+    margin: 0 auto 0.75em;
+  }
+
+  .cvd-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cvd-name {
+    margin: 0;
+    font-family: var(--cv-font-head);
+    font-size: 2.3em;
+    font-weight: var(--cv-name-weight);
+    line-height: 1.1;
+  }
+
+  &.is-sidebar .cvd-name {
+    font-size: 1.85em;
+  }
+
+  .cvd-headline {
+    margin-top: 0.2em;
+    color: var(--cv-a);
+    font-size: 1.08em;
+  }
+
+  .cvd-pronouns {
+    opacity: 0.8;
+    font-size: 0.9em;
+  }
+
+  .cvd-location {
+    margin-top: 0.2em;
+    color: var(--cv-muted);
+    font-size: 0.9em;
+  }
+
+  .cvd-contact-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.1em 0.9em;
+    margin-top: 0.5em;
+    font-size: 0.95em;
+  }
+  .cvd-contact-line > * + *::before {
+    content: '|';
+    margin-right: 0.9em;
+    color: var(--cv-rule);
+  }
+
+  &.has-block {
+    background: var(--cv-profile-bg);
+    color: var(--cv-profile-ink);
+    --cv-muted: var(--cv-profile-muted);
+
+    .cvd-headline {
+      color: var(--cv-profile-muted);
+    }
+    .cvd-location {
+      color: var(--cv-profile-muted);
+    }
+    .cvd-contact-line > * + *::before {
+      color: var(--cv-profile-muted);
+    }
+  }
+
+  &.has-block.is-sidebar {
+    margin-inline: calc(-1 * var(--cv-side-pad-x));
+    padding: 6mm var(--cv-side-pad-x) 5mm;
+  }
+
+  &.has-block:not(.is-sidebar) {
+    margin-inline: -16mm;
+    padding: 6mm 16mm 5mm;
+  }
+}
+
+// Brand-coloured contact icons keep their own colours in every theme.
+.cvd-contact-icon {
+  display: inline-block;
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 0.25em;
+  vertical-align: -0.28em;
+  margin-right: 0.3em;
+}
+.cvd-contact-line.is-icons {
+  gap: 0.4em 0.5em;
+  > * + *::before {
+    content: none;
+  }
+  .cvd-contact-icon {
+    width: 1.6em;
+    height: 1.6em;
+    margin-right: 0;
+    vertical-align: middle;
+  }
+}
+.cvd-contacts.is-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  .cvd-contact {
+    margin-bottom: 0;
+  }
+  .cvd-photo {
+    flex-basis: 100%;
+  }
+}
+.cvd-contacts .cvd-contact-icon {
+  width: 1.5em;
+  height: 1.5em;
+  margin-right: 0;
+}
+
+// --- Contacts (sidebar) -----------------------------------------------------------------------
+.cvd-contacts {
+  .cvd-photo {
+    display: block;
+    width: 48mm;
+    height: 48mm;
+    max-width: 100%;
+    margin: 0 auto 0.9em;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .cvd-contact {
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+    margin-bottom: 0.5em;
+    overflow-wrap: anywhere;
+  }
+  .cvd-contact-body {
+    min-width: 0;
+  }
+  .cvd-contact-label {
+    display: block;
+    color: var(--cv-muted);
+    font-size: 0.78em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+}
+
+// --- Skills ------------------------------------------------------------------------------------
+.cvd-group {
+  margin-bottom: 0.35em;
+  font-weight: 700;
+}
+.cvd-skill-line {
+  margin: 0.28em 0;
+  font-size: 0.95em;
+}
+.cvd-bar {
+  height: 0.3em;
+  margin-top: 0.15em;
+  border-radius: 0.2em;
+  background: var(--cv-rule);
+
+  > i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--cv-a);
+  }
+}
+.cvd-dots {
+  display: inline-flex;
+  gap: 0.18em;
+  margin-left: 0.6em;
+
+  > i {
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    background: var(--cv-rule);
+  }
+  > i.on {
+    background: var(--cv-a);
+  }
+}
+.cvd-skill-dots {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cvd-skill-list {
+  margin: 0;
+  padding-left: 1.1em;
+  columns: 2;
+  font-size: 0.95em;
+}
+
+// --- Measuring ----------------------------------------------------------------------------------
+// An invisible copy of the sheets with no fixed height, whose blocks are measured to
+// decide which page they land on. It must lay out exactly like the real thing.
+.cvd-measure {
+  position: absolute;
+  top: 0;
+  left: -20000px;
+  visibility: hidden;
+  pointer-events: none;
+
+  .cvd-sheet {
+    height: auto;
+    overflow: visible;
+    box-shadow: none;
+  }
+  .cvd-sheet .cvd-col,
+  .cvd-sheet.is-cv .cvd-side,
+  .cvd-sheet.is-cv .cvd-main {
+    height: auto;
+  }
+  .cvd-sheet.is-cv {
+    align-items: start;
+  }
+}
+
+// --- Cover letter ----------------------------------------------------------------------------------
+.cvd-letter {
+  .cvd-letter-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    margin-top: 1.4em;
+    font-size: 1.1em;
+  }
+  .cvd-letter-meta {
+    white-space: pre-line;
+  }
+  .cvd-signature {
+    font-family: 'Hurricane', cursive;
+    font-size: 3.2em;
+    line-height: 1;
+  }
+}
+
+// --- Paper -----------------------------------------------------------------------------------------------
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  app-nav,
+  ui-nav,
+  ui-footer {
+    display: none !important;
+  }
+  .cvd-stage {
+    display: block;
+    zoom: 1 !important;
+  }
+  .cvd-sheet {
+    margin: 0;
+    box-shadow: none;
+  }
+  .cvd-measure {
+    display: none;
+  }
+}

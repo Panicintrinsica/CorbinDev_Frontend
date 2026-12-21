@@ -1,0 +1,541 @@
+<section class="cva-editor">
+  <header class="bar">
+    <a mat-button routerLink="/admin/cv">← Versions</a>
+    @if (doc(); as d) {
+      <input
+        class="name"
+        type="text"
+        aria-label="Version name"
+        [ngModel]="d.name"
+        (ngModelChange)="patch({ name: $event })"
+      />
+      @if (d.isPublicCv) {
+        <span class="cva-pill good">Public CV</span>
+      }
+    }
+    <div class="pusher"></div>
+
+    @if (dirty()) {
+      <span class="state unsaved">Unsaved changes</span>
+    } @else if (savedAt()) {
+      <span class="state">Saved</span>
+    }
+    <button mat-button type="button" (click)="togglePublic()" [disabled]="!doc()">
+      {{ doc()?.isPublicCv ? 'Unpublish' : 'Make public CV' }}
+    </button>
+    <button mat-flat-button type="button" [disabled]="saving() || !dirty()" (click)="save()">
+      {{ saving() ? 'Saving…' : 'Save' }}
+    </button>
+  </header>
+
+  @if (error(); as message) {
+    <div class="cva-error" role="alert">{{ message }}</div>
+  }
+
+  @if (loading()) {
+    <p class="empty">Loading…</p>
+  } @else if (doc(); as d) {
+    <div class="split">
+      <!-- ============================== Controls ============================== -->
+      <aside class="panel noprint">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" [class.active]="tab() === 'sections'" [attr.aria-selected]="tab() === 'sections'" (click)="tab.set('sections')">Sections</button>
+          <button type="button" role="tab" [class.active]="tab() === 'document'" [attr.aria-selected]="tab() === 'document'" (click)="tab.set('document')">Look &amp; layout</button>
+          <button type="button" role="tab" [class.active]="tab() === 'cover'" [attr.aria-selected]="tab() === 'cover'" (click)="tab.set('cover')">Cover letter</button>
+        </div>
+
+        <!-- ---------------------------- Look & layout ---------------------------- -->
+        @if (tab() === 'document') {
+          <div class="group">
+            <h3>Layout</h3>
+            <div class="choice">
+              <button type="button" [class.active]="d.layout === 'resume'" (click)="setLayout('resume')">
+                <strong>Resume</strong>
+                <span>Traditional single column</span>
+              </button>
+              <button type="button" [class.active]="d.layout === 'cv'" (click)="setLayout('cv')">
+                <strong>CV</strong>
+                <span>Two column, Europass style</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="group">
+            <h3>Appearance</h3>
+            <div class="choice">
+              <button type="button" [class.active]="!d.darkMode" (click)="patch({ darkMode: false })">
+                <strong>Light (printable)</strong>
+                <span>White page for printing</span>
+              </button>
+              <button type="button" [class.active]="d.darkMode" (click)="patch({ darkMode: true })">
+                <strong>Dark (digital)</strong>
+                <span>Dark page for screens &amp; PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="group">
+            <h3>Theme</h3>
+            <div class="themes">
+              @for (t of themes; track t.id) {
+                <button type="button" [class.active]="d.theme === t.id" (click)="patch({ theme: t.id })">
+                  <span class="swatch" [style.background]="t.accent"></span>
+                  <strong>{{ t.label }}</strong>
+                  <span>{{ t.description }}</span>
+                </button>
+              }
+            </div>
+            <div class="cva-grid">
+              <div class="cva-field">
+                <span>Accent colour</span>
+                <div class="inline">
+                  <input
+                    type="color"
+                    aria-label="Accent colour"
+                    [ngModel]="d.accent || '#000000'"
+                    (ngModelChange)="patch({ accent: $event })"
+                  />
+                  <button mat-button type="button" [disabled]="!d.accent" (click)="patch({ accent: '' })">
+                    Use theme's
+                  </button>
+                </div>
+              </div>
+              <div class="cva-field">
+                <span>Profile block colour</span>
+                <div class="inline">
+                  <input
+                    type="color"
+                    aria-label="Profile block colour"
+                    [ngModel]="d.profileBg || '#24313f'"
+                    (ngModelChange)="patch({ profileBg: $event })"
+                  />
+                  <button mat-button type="button" [disabled]="!d.profileBg" (click)="patch({ profileBg: '' })">
+                    Use theme's
+                  </button>
+                </div>
+              </div>
+              <label class="cva-check wide">
+                <input
+                  type="checkbox"
+                  [checked]="d.showProfileBlock ?? d.layout === 'cv'"
+                  (change)="patch({ showProfileBlock: $any($event.target).checked })"
+                />
+                Show profile colour block
+              </label>
+              <label class="cva-field">
+                <span>Section header style</span>
+                <select [ngModel]="d.headerStyle || 'banner'" (ngModelChange)="patch({ headerStyle: $event })">
+                  <option value="banner">Banner (shaded bar)</option>
+                  <option value="underline">Underline</option>
+                  <option value="plain">Plain</option>
+                </select>
+              </label>
+              <label class="cva-field">
+                <span>Section header prefix</span>
+                <select [ngModel]="d.headerPrefix ?? '//'" (ngModelChange)="patch({ headerPrefix: $event })">
+                  <option value="//">// (comment)</option>
+                  <option value=">">&gt; (chevron)</option>
+                  <option value="#"># (hash)</option>
+                  <option value="">None</option>
+                </select>
+              </label>
+              <label class="cva-field wide">
+                <span>Text size — {{ d.scale }}×</span>
+                <input
+                  type="range"
+                  min="0.7"
+                  max="1.3"
+                  step="0.01"
+                  [ngModel]="d.scale"
+                  (ngModelChange)="patch({ scale: +$event })"
+                />
+                <span class="hint">Shrink a little to pull a section back onto the page.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="group">
+            <h3>Paper</h3>
+            <div class="cva-grid">
+              <label class="cva-field">
+                <span>Paper size</span>
+                <select [ngModel]="d.paper" (ngModelChange)="patch({ paper: $event })">
+                  @for (p of papers; track p.id) {
+                    <option [value]="p.id">{{ p.label }}</option>
+                  }
+                </select>
+              </label>
+              <label class="cva-field">
+                <span>Maximum pages</span>
+                <select [ngModel]="d.maxPages" (ngModelChange)="patch({ maxPages: +$event === 1 ? 1 : 2 })">
+                  <option [ngValue]="1">1 page</option>
+                  <option [ngValue]="2">2 pages</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="group">
+            <h3>Who this is for</h3>
+            <p class="hint">Private notes — never shown on the public page.</p>
+            <div class="cva-grid">
+              <label class="cva-field">
+                <span>Company</span>
+                <input type="text" [ngModel]="d.target?.company" (ngModelChange)="patchTarget({ company: $event })" />
+              </label>
+              <label class="cva-field">
+                <span>Position</span>
+                <input type="text" [ngModel]="d.target?.position" (ngModelChange)="patchTarget({ position: $event })" />
+              </label>
+              <label class="cva-field wide">
+                <span>Posting link</span>
+                <input type="url" [ngModel]="d.target?.url" (ngModelChange)="patchTarget({ url: $event })" />
+              </label>
+              <label class="cva-field wide">
+                <span>Notes</span>
+                <textarea [ngModel]="d.target?.notes" (ngModelChange)="patchTarget({ notes: $event })"></textarea>
+              </label>
+            </div>
+          </div>
+        }
+
+        <!-- ------------------------------- Sections ------------------------------- -->
+        @if (tab() === 'sections') {
+          <p class="hint">
+            Drag to reorder. Content comes from your
+            <a routerLink="/admin/employment">employment history</a>,
+            <a routerLink="/admin/cv/basics">personal details</a>, projects and skills, so editing it there updates
+            every version.
+          </p>
+
+          <div class="sections" cdkDropList (cdkDropListDropped)="dropSection($event)">
+            @for (s of d.sections; track s.id; let i = $index) {
+              <div class="section" [class.off]="!s.visible" cdkDrag cdkDragLockAxis="y">
+                <div class="head">
+                  <span class="grip" cdkDragHandle title="Drag to reorder">
+                    <mat-icon>drag_indicator</mat-icon>
+                  </span>
+                  <input
+                    type="checkbox"
+                    [checked]="s.visible"
+                    [attr.aria-label]="'Show ' + (s.title || s.kind)"
+                    (change)="patchSection(s.id, { visible: $any($event.target).checked })"
+                  />
+                  <div class="label">
+                    <strong>{{ s.title || '(no heading)' }}</strong>
+                    <span>
+                      {{ s.kind }}
+                      @if (d.layout === 'cv') {
+                        · {{ s.column === 'side' ? 'sidebar' : 'main' }}
+                      }
+                    </span>
+                  </div>
+                  <button mat-icon-button type="button" aria-label="Move up" [disabled]="i === 0" (click)="moveSection(i, -1)">
+                    <mat-icon>arrow_upward</mat-icon>
+                  </button>
+                  <button mat-icon-button type="button" aria-label="Move down" [disabled]="i === d.sections.length - 1" (click)="moveSection(i, 1)">
+                    <mat-icon>arrow_downward</mat-icon>
+                  </button>
+                  <button mat-icon-button type="button" [attr.aria-expanded]="expanded() === s.id" aria-label="Section settings" (click)="toggleExpanded(s.id)">
+                    <mat-icon>{{ expanded() === s.id ? 'expand_less' : 'tune' }}</mat-icon>
+                  </button>
+                </div>
+
+                @if (expanded() === s.id) {
+                  <div class="body">
+                    <div class="cva-grid">
+                      @if (s.kind !== 'summary' && (s.kind !== 'header' || d.layout === 'cv')) {
+                        <label class="cva-field">
+                          <span>{{ s.kind === 'header' ? 'Contacts heading' : 'Heading' }}</span>
+                          <input
+                            type="text"
+                            [placeholder]="s.kind === 'header' ? 'Contacts' : ''"
+                            [ngModel]="s.title"
+                            (ngModelChange)="patchSection(s.id, { title: $event })"
+                          />
+                        </label>
+                      }
+                      @if (d.layout === 'cv' && s.kind !== 'header') {
+                        <label class="cva-field">
+                          <span>Column</span>
+                          <select [ngModel]="s.column" (ngModelChange)="patchSection(s.id, { column: $event })">
+                            <option value="main">Main</option>
+                            <option value="side">Sidebar</option>
+                          </select>
+                        </label>
+                      }
+                    </div>
+                    @if (s.kind !== 'summary' && (s.kind !== 'header' || d.layout === 'cv')) {
+                      <label class="cva-check">
+                        <input
+                          type="checkbox"
+                          [checked]="s.options.showHeading !== false"
+                          (change)="patchOptions(s.id, { showHeading: $any($event.target).checked })"
+                        />
+                        Show section heading
+                      </label>
+                    }
+
+                    @if (s.kind === 'header') {
+                      <label class="cva-check">
+                        <input
+                          type="checkbox"
+                          [checked]="s.options.showPhoto"
+                          (change)="patchOptions(s.id, { showPhoto: $any($event.target).checked })"
+                        />
+                        Show my profile picture
+                      </label>
+                      <label class="cva-check">
+                        <input
+                          type="checkbox"
+                          [checked]="s.options.showIcons === true"
+                          (change)="patchOptions(s.id, { showIcons: $any($event.target).checked })"
+                        />
+                        Show an icon beside each contact
+                      </label>
+                      <label class="cva-check">
+                        <input
+                          type="checkbox"
+                          [checked]="s.options.iconOnly === true"
+                          (change)="patchOptions(s.id, { iconOnly: $any($event.target).checked })"
+                        />
+                        Icons only (no contact text; links still work)
+                      </label>
+                      <p class="hint">
+                        Name and headline come from your
+                        <a routerLink="/admin/cv/basics">personal details</a>, as do the contacts: choose and order
+                        which ones this version shows below. On the public CV only contacts marked public appear.
+                      </p>
+                    }
+
+                    @if (usesBody(s)) {
+                      <label class="cva-field">
+                        <span>Text (markdown)</span>
+                        <textarea
+                          rows="7"
+                          [ngModel]="s.body"
+                          (ngModelChange)="patchSection(s.id, { body: $event })"
+                          [placeholder]="s.kind === 'summary' ? 'Leave empty to use the default summary from your personal details.' : ''"
+                        ></textarea>
+                      </label>
+                    }
+
+                    @if (s.kind === 'skills') {
+                      <div class="cva-grid">
+                        <label class="cva-field">
+                          <span>Show skills as</span>
+                          <select [ngModel]="s.options.skillStyle" (ngModelChange)="patchOptions(s.id, { skillStyle: $event })">
+                            <option value="tags">Tags</option>
+                            <option value="bars">Level bars</option>
+                            <option value="dots">Level dots</option>
+                            <option value="text">Comma separated</option>
+                            <option value="list">Bulleted list</option>
+                          </select>
+                        </label>
+                        <label class="cva-check">
+                          <input
+                            type="checkbox"
+                            [checked]="s.options.groupSkills"
+                            (change)="patchOptions(s.id, { groupSkills: $any($event.target).checked })"
+                          />
+                          Group by category
+                        </label>
+                      </div>
+                    }
+
+                    @if (isLinked(s)) {
+                      <div class="cva-grid">
+                        <label class="cva-field">
+                          <span>{{ s.kind === 'header' ? 'Which contacts' : 'Which entries' }}</span>
+                          <select [ngModel]="s.items.length ? 'choose' : 'all'" (ngModelChange)="setItemMode(s, $event)">
+                            <option value="all">Include all (drafts excluded)</option>
+                            <option value="choose">Choose and order them…</option>
+                          </select>
+                        </label>
+                        <label class="cva-field">
+                          <span>At most (0 = no limit)</span>
+                          <input
+                            type="number"
+                            min="0"
+                            max="100"
+                            [ngModel]="s.options.maxItems"
+                            (ngModelChange)="patchOptions(s.id, { maxItems: +$event || 0 })"
+                          />
+                        </label>
+                      </div>
+
+                      @if (s.items.length) {
+                        <ul class="items">
+                          @for (row of itemRows(s); track row.id; let ri = $index) {
+                            <li [class.off]="!row.visible">
+                              <div class="item-head">
+                                <input
+                                  type="checkbox"
+                                  [checked]="row.visible"
+                                  [attr.aria-label]="'Include ' + row.label"
+                                  (change)="toggleItem(s, row.id, $any($event.target).checked)"
+                                />
+                                <div class="label">
+                                  <strong>{{ row.label }}</strong>
+                                  <span>
+                                    {{ row.sub }}
+                                    @if (row.draft) {
+                                      · draft
+                                    }
+                                  </span>
+                                </div>
+                                @if (row.listed) {
+                                  <button mat-icon-button type="button" aria-label="Move up" [disabled]="ri === 0" (click)="moveItem(s, row.id, -1)">
+                                    <mat-icon>arrow_upward</mat-icon>
+                                  </button>
+                                  <button mat-icon-button type="button" aria-label="Move down" (click)="moveItem(s, row.id, 1)">
+                                    <mat-icon>arrow_downward</mat-icon>
+                                  </button>
+                                }
+                              </div>
+                              @if (s.kind === 'experience' && row.listed && row.visible) {
+                                <label class="cva-field">
+                                  <span>Bullets for this version only (one per line)</span>
+                                  <textarea
+                                    rows="3"
+                                    [placeholder]="(row.highlights || []).join('\n')"
+                                    [ngModel]="customText(s, row.id)"
+                                    (ngModelChange)="setHighlights(s, row.id, $event)"
+                                  ></textarea>
+                                  <span class="hint">Leave empty to use the bullets from the job itself (shown above in grey).</span>
+                                </label>
+                              }
+                            </li>
+                          }
+                        </ul>
+                      }
+                    }
+
+                    <div class="danger">
+                      <button mat-button type="button" (click)="removeSection(s.id)">Remove section</button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="add">
+            <select aria-label="Section type" [ngModel]="addKind()" (ngModelChange)="addKind.set($event)">
+              @for (k of kinds; track k[0]) {
+                <option [value]="k[0]">{{ k[1] }}</option>
+              }
+            </select>
+            <button mat-stroked-button type="button" (click)="addSection()">Add section</button>
+          </div>
+        }
+
+        <!-- ------------------------------ Cover letter ------------------------------ -->
+        @if (tab() === 'cover' && d.cover; as c) {
+          <label class="cva-check">
+            <input type="checkbox" [checked]="c.enabled" (change)="setCoverEnabled($any($event.target).checked)" />
+            This version has a cover letter
+          </label>
+
+          <div class="cva-grid">
+            <label class="cva-field">
+              <span>Recipient</span>
+              <input type="text" [ngModel]="c.recipientName" (ngModelChange)="patchCover({ recipientName: $event })" />
+            </label>
+            <label class="cva-field">
+              <span>Their title</span>
+              <input type="text" [ngModel]="c.recipientTitle" (ngModelChange)="patchCover({ recipientTitle: $event })" />
+            </label>
+            <label class="cva-field">
+              <span>Company</span>
+              <input
+                type="text"
+                [ngModel]="c.company"
+                [placeholder]="d.target?.company || ''"
+                (ngModelChange)="patchCover({ company: $event })"
+              />
+            </label>
+            <label class="cva-field">
+              <span>Date (empty = day printed)</span>
+              <input type="text" [ngModel]="c.date" (ngModelChange)="patchCover({ date: $event })" />
+            </label>
+            <label class="cva-field wide">
+              <span>Address</span>
+              <textarea rows="2" [ngModel]="c.address" (ngModelChange)="patchCover({ address: $event })"></textarea>
+            </label>
+            <label class="cva-field">
+              <span>Salutation</span>
+              <input type="text" [ngModel]="c.salutation" (ngModelChange)="patchCover({ salutation: $event })" />
+            </label>
+            <label class="cva-field">
+              <span>Closing</span>
+              <input type="text" [ngModel]="c.valediction" (ngModelChange)="patchCover({ valediction: $event })" />
+            </label>
+            <label class="cva-field wide">
+              <span>Letter (markdown)</span>
+              <textarea rows="16" [ngModel]="c.body" (ngModelChange)="patchCover({ body: $event })"></textarea>
+              <span class="hint">
+                <code>&#123;company&#125;</code>, <code>&#123;position&#125;</code> and <code>&#123;name&#125;</code> are
+                filled in from this version, so one letter can be reused.
+              </span>
+            </label>
+            <label class="cva-field wide">
+              <span>Signature (script font; empty = your name)</span>
+              <input type="text" [ngModel]="c.signature" (ngModelChange)="patchCover({ signature: $event })" />
+            </label>
+          </div>
+        }
+      </aside>
+
+      <!-- ============================== Preview ============================== -->
+      <div class="preview">
+        <div class="toolbar noprint">
+          <div class="seg" role="group" aria-label="Preview">
+            <button type="button" [class.active]="view() === 'document'" (click)="view.set('document')">
+              {{ d.layout === 'cv' ? 'CV' : 'Resume' }}
+            </button>
+            <button type="button" [class.active]="view() === 'cover'" [disabled]="!d.cover?.enabled" (click)="view.set('cover')">
+              Cover letter
+            </button>
+          </div>
+
+          @if (view() === 'document') {
+            <span class="cva-pill" [class.warn]="status().overflow" [class.good]="!status().overflow">
+              {{ status().pages }} / {{ d.maxPages }} {{ d.maxPages === 1 ? 'page' : 'pages' }}
+            </span>
+            @if (status().overflow) {
+              <span class="warning" role="alert">
+                Needs {{ status().pages }} pages but this version allows {{ d.maxPages }}. Trim sections, lower the
+                text size, or allow more pages.
+              </span>
+            }
+          } @else if (coverOverflow()) {
+            <span class="warning" role="alert">The letter runs past one page.</span>
+          }
+
+          <div class="pusher"></div>
+          <select aria-label="Zoom" [ngModel]="zoomSetting()" (ngModelChange)="zoomSetting.set($event)">
+            <option value="fit">Fit width</option>
+            <option [ngValue]="0.5">50%</option>
+            <option [ngValue]="0.75">75%</option>
+            <option [ngValue]="1">100%</option>
+          </select>
+          <button mat-flat-button type="button" (click)="print()">
+            <mat-icon>picture_as_pdf</mat-icon>
+            Save as PDF / Print
+          </button>
+        </div>
+
+        <div #pane class="scroll">
+          @if (data(); as dt) {
+            @if (view() === 'cover' && d.cover?.enabled) {
+              <cv-cover-letter [doc]="d" [data]="dt" [zoom]="zoom()" (overflow)="coverOverflow.set($event)" />
+            } @else {
+              <cv-document [doc]="d" [data]="dt" [photoUrl]="photo()" [zoom]="zoom()" (status)="status.set($event)" />
+            }
+          }
+        </div>
+      </div>
+    </div>
+  }
+</section>

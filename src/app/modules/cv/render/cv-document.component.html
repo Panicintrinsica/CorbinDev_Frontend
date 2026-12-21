@@ -1,0 +1,291 @@
+<ng-template #blockTpl let-b>
+  <div class="cvd-block" [attr.data-key]="b.key" [class.is-profile-block]="b.kind === 'header' && showProfileBlock()">
+    @if (b.heading) {
+      <h2 class="cvd-h">
+        @if (headerPrefix(); as prefix) {
+          <span class="cvd-h-prefix">{{ prefix }}</span>
+        }
+        <span>{{ b.heading }}</span>
+      </h2>
+    }
+
+    @switch (b.kind) {
+      @case ('header') {
+        <div
+          class="cvd-header is-centered"
+          [class.has-block]="showProfileBlock()"
+          [class.is-sidebar]="isCv()"
+        >
+          @if (b.photo) {
+            <div class="cvd-photo-wrap">
+              <img class="cvd-photo" [src]="b.photo" alt="" />
+            </div>
+          }
+          <h1 class="cvd-name">{{ b.name }}</h1>
+          @if (b.headline) {
+            <div class="cvd-headline">
+              {{ b.headline }}
+              @if (b.pronouns) {
+                <span class="cvd-pronouns">({{ b.pronouns }})</span>
+              }
+            </div>
+          }
+          @if (b.location && isCv()) {
+            <div class="cvd-location">{{ b.location }}</div>
+          }
+          @if (b.contacts.length || (b.location && !isCv())) {
+            <div class="cvd-contact-line" [class.is-icons]="b.contacts[0]?.iconOnly">
+              @if (b.location && !isCv()) {
+                <span>{{ b.location }}</span>
+              }
+              @for (c of b.contacts; track $index) {
+                @if (c.url) {
+                  <a [href]="c.url" [attr.aria-label]="c.iconOnly ? c.label + ': ' + c.text : null" [attr.title]="c.iconOnly ? c.text : null">
+                    @if (c.icon) {
+                      <img class="cvd-contact-icon" [src]="'assets/contacts/' + c.icon + '.svg'" alt="" />
+                    }
+                    @if (!c.iconOnly) {
+                      {{ c.text }}
+                    }
+                  </a>
+                } @else {
+                  <span [attr.aria-label]="c.iconOnly ? c.label + ': ' + c.text : null" [attr.title]="c.iconOnly ? c.text : null">
+                    @if (c.icon) {
+                      <img class="cvd-contact-icon" [src]="'assets/contacts/' + c.icon + '.svg'" alt="" />
+                    }
+                    @if (!c.iconOnly) {
+                      {{ c.text }}
+                    }
+                  </span>
+                }
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @case ('contacts') {
+        <div class="cvd-contacts" [class.is-icons]="b.iconOnly">
+          @if (b.photo) {
+            <img class="cvd-photo" [src]="b.photo" alt="" />
+          }
+          @for (c of b.contacts; track $index) {
+            <div class="cvd-contact">
+              @if (c.iconOnly) {
+                @if (c.url) {
+                  <a [href]="c.url" [attr.aria-label]="c.label + ': ' + c.text" [attr.title]="c.text">
+                    <img class="cvd-contact-icon" [src]="'assets/contacts/' + c.icon + '.svg'" alt="" />
+                  </a>
+                } @else {
+                  <img class="cvd-contact-icon" [src]="'assets/contacts/' + c.icon + '.svg'" [attr.title]="c.text" alt="" />
+                }
+              } @else {
+                @if (c.icon) {
+                  <img class="cvd-contact-icon" [src]="'assets/contacts/' + c.icon + '.svg'" alt="" />
+                }
+                <div class="cvd-contact-body">
+                  <span class="cvd-contact-label">{{ c.label }}</span>
+                  @if (c.url) {
+                    <a [href]="c.url">{{ c.text }}</a>
+                  } @else {
+                    {{ c.text }}
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @case ('text') {
+        <markdown class="cvd-md" [data]="b.markdown" />
+      }
+
+      @case ('job') {
+        <div class="cvd-row">
+          <div class="cvd-title">{{ b.title }}</div>
+          <div class="cvd-dates">{{ b.dates }}</div>
+        </div>
+        <div class="cvd-sub">
+          @if (b.link) {
+            <a [href]="b.link">{{ b.org }}</a>
+          } @else {
+            {{ b.org }}
+          }
+          @if (b.place) {
+            · {{ b.place }}
+          }
+        </div>
+        @if (b.summary) {
+          <markdown class="cvd-md cvd-body" [data]="b.summary" />
+        }
+        @if (b.bullets) {
+          <markdown class="cvd-md cvd-body" [data]="b.bullets" />
+        }
+        @if (b.skills.length) {
+          <div class="cvd-chips">
+            @for (s of b.skills; track s) {
+              <span class="cvd-chip">{{ s }}</span>
+            }
+          </div>
+        }
+      }
+
+      @case ('project') {
+        <div class="cvd-row">
+          <div class="cvd-title">
+            @if (b.link) {
+              <a [href]="b.link">{{ b.title }}</a>
+            } @else {
+              {{ b.title }}
+            }
+          </div>
+          <div class="cvd-dates">{{ b.dates }}</div>
+        </div>
+        @if (b.sub) {
+          <div class="cvd-sub">{{ b.sub }}</div>
+        }
+        @if (b.summary) {
+          <div class="cvd-body">{{ b.summary }}</div>
+        }
+        @if (b.skills.length) {
+          <div class="cvd-chips">
+            @for (s of b.skills; track s) {
+              <span class="cvd-chip">{{ s }}</span>
+            }
+          </div>
+        }
+      }
+
+      @case ('education') {
+        <div class="cvd-row">
+          <div class="cvd-title">{{ b.title }}</div>
+          <div class="cvd-dates">{{ b.dates }}</div>
+        </div>
+        @if (b.school) {
+          <div class="cvd-sub">{{ b.school }}</div>
+        }
+        @if (b.gpa) {
+          <div class="cvd-small">{{ b.gpa }}</div>
+        }
+        @if (b.notes) {
+          <div class="cvd-notes">{{ b.notes }}</div>
+        }
+      }
+
+      @case ('cert') {
+        <div class="cvd-row">
+          <div class="cvd-title">
+            @if (b.link) {
+              <a [href]="b.link">{{ b.title }}</a>
+            } @else {
+              {{ b.title }}
+            }
+          </div>
+          <div class="cvd-dates">{{ b.date }}</div>
+        </div>
+        @if (b.issuer) {
+          <div class="cvd-sub">{{ b.issuer }}</div>
+        }
+      }
+
+      @case ('languages') {
+        @for (l of b.rows; track $index) {
+          <div class="cvd-skill-line">
+            <span class="cvd-title">{{ l.name }}</span>
+            @if (l.level) {
+              <span class="cvd-small"> · {{ l.level }}</span>
+            }
+          </div>
+        }
+      }
+
+      @case ('skills') {
+        @if (b.group) {
+          <div class="cvd-group">{{ b.group }}</div>
+        }
+        @switch (b.style) {
+          @case ('bars') {
+            @for (s of b.skills; track s.name) {
+              <div class="cvd-skill-line">
+                {{ s.name }}
+                <div class="cvd-bar"><i [style.width.%]="s.level"></i></div>
+              </div>
+            }
+          }
+          @case ('dots') {
+            @for (s of b.skills; track s.name) {
+              <div class="cvd-skill-line cvd-skill-dots">
+                <span>{{ s.name }}</span>
+                <span class="cvd-dots">
+                  @for (on of dots(s.level); track $index) {
+                    <i [class.on]="on"></i>
+                  }
+                </span>
+              </div>
+            }
+          }
+          @case ('list') {
+            <ul class="cvd-skill-list">
+              @for (s of b.skills; track s.name) {
+                <li>{{ s.name }}</li>
+              }
+            </ul>
+          }
+          @case ('text') {
+            <div class="cvd-skill-line">
+              @for (s of b.skills; track s.name; let last = $last) {
+                {{ s.name }}{{ last ? '' : ', ' }}
+              }
+            </div>
+          }
+          @default {
+            <div class="cvd-chips" style="margin-top: 0">
+              @for (s of b.skills; track s.name) {
+                <span class="cvd-chip">{{ s.name }}</span>
+              }
+            </div>
+          }
+        }
+      }
+    }
+  </div>
+</ng-template>
+
+<ng-template #sheetTpl let-sheet let-measuring="measuring">
+  <section
+    class="cvd-sheet"
+    [class.is-cv]="isCv()"
+    [class.is-resume]="!isCv()"
+    [attr.data-header-style]="headerStyle()"
+  >
+    @if (isCv()) {
+      <div class="cvd-col cvd-side">
+        @for (b of sheet.side; track b.key) {
+          <ng-container *ngTemplateOutlet="blockTpl; context: { $implicit: b }" />
+        }
+      </div>
+      <div class="cvd-col cvd-main">
+        @for (b of sheet.main; track b.key) {
+          <ng-container *ngTemplateOutlet="blockTpl; context: { $implicit: b }" />
+        }
+      </div>
+    } @else {
+      <div class="cvd-col cvd-main">
+        @for (b of sheet.main; track b.key) {
+          <ng-container *ngTemplateOutlet="blockTpl; context: { $implicit: b }" />
+        }
+      </div>
+    }
+  </section>
+</ng-template>
+
+<div class="cvd-stage" [style]="vars()" [style.zoom]="zoom()">
+  @for (sheet of sheets(); track $index) {
+    <ng-container *ngTemplateOutlet="sheetTpl; context: { $implicit: sheet }" />
+  }
+</div>
+
+<div #measure class="cvd-measure" aria-hidden="true" [style]="vars()">
+  <ng-container *ngTemplateOutlet="sheetTpl; context: { $implicit: measured() }" />
+</div>

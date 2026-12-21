@@ -1,6 +1,6 @@
 <div class="page">
 
-  <article class="biography">
+  <section class="profile-tabs">
     <header class="biography-header">
       <div class="primary text-gradient bio-name">{{ name() }}</div>
       @if (pronouns()) {
@@ -8,10 +8,37 @@
       }
     </header>
 
-    <section class="biography-body">
-      <markdown [data]="intro()"></markdown>
-    </section>
-  </article>
+    <div class="flex gap-small center selectable-button-row">
+      <button mat-flat-button class="selectable-button" [ngClass]="{'selected' : selection() === biographyTab}"
+              (click)="makeSelection(biographyTab)">Biography
+      </button>
+      @for (section of sections(); track section.id) {
+        <button mat-flat-button class="selectable-button" [ngClass]="{'selected' : section.id === selection()}"
+                (click)="makeSelection(section.id)">{{ section.title }}
+        </button>
+      }
+    </div>
+
+    <div class="selection-output">
+      @if (selection() === biographyTab) {
+        <article class="biography">
+          <section class="biography-body">
+            <markdown [data]="intro()"></markdown>
+          </section>
+        </article>
+      } @else {
+        @for (section of sections(); track section.id) {
+          @if (section.id === selection()) {
+            @if (section.asset) {
+              <markdown [src]="section.asset"></markdown>
+            } @else {
+              <markdown [data]="section.body ?? ''"></markdown>
+            }
+          }
+        }
+      }
+    </div>
+  </section>
 
   <aside class="profile-aside">
 
@@ -44,27 +71,5 @@
     </div>
 
   </aside>
-
-  @if (sections().length > 0) {
-    <div class="flex gap-small center selectable-button-row">
-      @for (section of sections(); track section.id) {
-        <button mat-flat-button class="selectable-button" [ngClass]="{'selected' : section.id === selection()}"
-                (click)="makeSelection(section.id)">{{ section.title }}
-        </button>
-      }
-    </div>
-  }
-
-  <div class="selection-output">
-    @for (section of sections(); track section.id) {
-      @if (section.id === selection()) {
-        @if (section.asset) {
-          <markdown [src]="section.asset"></markdown>
-        } @else {
-          <markdown [data]="section.body ?? ''"></markdown>
-        }
-      }
-    }
-  </div>
 
 </div>

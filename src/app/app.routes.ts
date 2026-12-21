@@ -37,6 +37,13 @@ export const routes: Routes = [
     data: { animation: 'Project' },
   },
 
+  // The public CV: whichever version is marked as the website's.
+  {
+    path: 'cv',
+    loadComponent: () =>
+      import('./modules/cv/cv-page/cv-page.component').then((m) => m.CvPageComponent),
+  },
+
   // --- Authoring -------------------------------------------------------------
   // Lazily loaded so a reader never downloads Editor.js, which is by some margin
   // the heaviest thing in the app and of no use to anyone but the author.
@@ -133,6 +140,50 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./modules/admin/skill-editor/skill-editor.component').then(
         (m) => m.AdminSkillEditorComponent,
+      ),
+  },
+  // --- CV builder ------------------------------------------------------------
+  {
+    path: 'admin/cv',
+    canActivate: [requirePermission('cv:write')],
+    loadComponent: () =>
+      import('./modules/admin/cv/cv-list.component').then((m) => m.AdminCvListComponent),
+  },
+  // Ahead of ':id', which would otherwise swallow 'basics'.
+  {
+    path: 'admin/cv/basics',
+    canActivate: [requirePermission('cv:write')],
+    loadComponent: () =>
+      import('./modules/admin/cv/cv-basics.component').then((m) => m.AdminCvBasicsComponent),
+  },
+  {
+    path: 'admin/cv/:id',
+    canActivate: [requirePermission('cv:write')],
+    loadComponent: () =>
+      import('./modules/admin/cv/cv-editor.component').then((m) => m.AdminCvEditorComponent),
+  },
+  {
+    path: 'admin/employment',
+    canActivate: [requirePermission('cv:write')],
+    loadComponent: () =>
+      import('./modules/admin/cv/employment-list.component').then(
+        (m) => m.AdminEmploymentListComponent,
+      ),
+  },
+  {
+    path: 'admin/employment/new',
+    canActivate: [requirePermission('cv:write')],
+    loadComponent: () =>
+      import('./modules/admin/cv/employment-editor.component').then(
+        (m) => m.AdminEmploymentEditorComponent,
+      ),
+  },
+  {
+    path: 'admin/employment/:id',
+    canActivate: [requirePermission('cv:write')],
+    loadComponent: () =>
+      import('./modules/admin/cv/employment-editor.component').then(
+        (m) => m.AdminEmploymentEditorComponent,
       ),
   },
 ];

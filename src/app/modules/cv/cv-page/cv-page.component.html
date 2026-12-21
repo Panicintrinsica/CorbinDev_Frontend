@@ -1,0 +1,70 @@
+<section class="cv-page">
+  @switch (state()) {
+    @case ('ready') {
+      <header class="cv-toolbar noprint">
+        <div class="cv-toolbar-title">
+          <h1>Curriculum Vitae</h1>
+          <span class="cv-pages">{{ status().pages }} {{ status().pages === 1 ? 'page' : 'pages' }}</span>
+        </div>
+
+        <div class="cv-paper" role="group" aria-label="Appearance">
+          <button
+            mat-button
+            type="button"
+            [class.active]="darkMode()"
+            [attr.aria-pressed]="darkMode()"
+            (click)="chosenDarkMode.set(true)"
+          >
+            Digital
+          </button>
+          <button
+            mat-button
+            type="button"
+            [class.active]="!darkMode()"
+            [attr.aria-pressed]="!darkMode()"
+            (click)="chosenDarkMode.set(false)"
+          >
+            Printable
+          </button>
+        </div>
+
+        <div class="cv-paper" role="group" aria-label="Paper size">
+          @for (p of papers; track p.id) {
+            <button
+              mat-button
+              type="button"
+              [class.active]="paper() === p.id"
+              [attr.aria-pressed]="paper() === p.id"
+              (click)="chosenPaper.set(p.id)"
+            >
+              {{ p.id === 'letter' ? 'US Letter' : 'A4' }}
+            </button>
+          }
+        </div>
+
+        <button mat-flat-button type="button" (click)="print()">
+          <mat-icon>picture_as_pdf</mat-icon>
+          Save as PDF / Print
+        </button>
+      </header>
+
+      <cv-document
+        class="cv-sheets"
+        [doc]="document()!"
+        [data]="cv()!.data"
+        [photoUrl]="photo()"
+        [zoom]="zoom()"
+        (status)="status.set($event)"
+      />
+    }
+    @case ('loading') {
+      <p class="cv-message">Loading…</p>
+    }
+    @case ('missing') {
+      <p class="cv-message">There is no public CV yet.</p>
+    }
+    @default {
+      <p class="cv-message">The CV could not be loaded. Please try again later.</p>
+    }
+  }
+</section>

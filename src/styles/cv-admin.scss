@@ -1,0 +1,182 @@
+/* Shared by the CV builder's admin pages (cva- prefix). */
+
+.cva-page {
+  padding: 1rem 1.25rem 3rem;
+}
+
+.cva-card {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--lighter-10);
+  border-radius: 6px;
+  background: var(--body-lowlight);
+}
+
+.cva-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  font-family: var(--uiFont), sans-serif;
+  font-size: 0.78rem;
+
+  > span {
+    opacity: 0.65;
+  }
+
+  input[type='text'],
+  input[type='url'],
+  input[type='number'],
+  input[type='month'],
+  input[type='email'],
+  select,
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid var(--lighter-10);
+    border-radius: 4px;
+    background: var(--body-highlight, rgba(255, 255, 255, 0.04));
+    color: var(--textColor-normal);
+    font: inherit;
+    font-size: 0.9rem;
+
+    &:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+  }
+
+  input[type='range'] {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0.25rem 0;
+  }
+
+  textarea {
+    min-height: 5rem;
+    resize: vertical;
+  }
+
+  input[type='color'] {
+    width: 3rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid var(--lighter-10);
+    border-radius: 4px;
+    background: none;
+  }
+
+  .hint {
+    opacity: 0.5;
+    font-size: 0.72rem;
+  }
+}
+
+.cva-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--uiFont), sans-serif;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.cva-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem 1rem;
+  align-items: start;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.cva-pill {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--lighter-10);
+  font-family: var(--uiFont), sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  &.good {
+    background: hsla(150, 60%, 40%, 0.25);
+    color: hsl(150, 70%, 75%);
+  }
+  &.warn {
+    background: hsla(10, 80%, 45%, 0.25);
+    color: hsl(10, 90%, 80%);
+  }
+}
+
+.cva-error {
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid hsla(10, 80%, 60%, 0.4);
+  border-radius: 4px;
+  background: hsla(10, 80%, 40%, 0.2);
+  color: hsl(10, 90%, 80%);
+  font-family: var(--uiFont), sans-serif;
+  font-size: 0.85rem;
+}
+
+.cva-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cva-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--lighter-10);
+  border-radius: 6px;
+  background: var(--body-lowlight);
+
+  .main {
+    flex: 1;
+    min-width: 0;
+  }
+  .title {
+    display: block;
+    font-weight: 600;
+  }
+  .sub {
+    opacity: 0.6;
+    font-family: var(--uiFont), sans-serif;
+    font-size: 0.8rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+}
+
+.cva-repeat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  .cva-card {
+    position: relative;
+  }
+  .remove {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+  }
+}
+
+@media print {
+  .cva-page {
+    padding: 0;
+  }
+}

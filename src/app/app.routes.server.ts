@@ -15,6 +15,11 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Server,
   },
   {
+    // Pagination measures the laid-out page, which only a browser can do.
+    path: 'cv',
+    renderMode: RenderMode.Client,
+  },
+  {
     // The authoring surface depends on a session held in the browser, so there is
     // nothing meaningful for the server to render and no reason to try.
     path: 'admin/**',

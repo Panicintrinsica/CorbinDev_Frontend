@@ -1,38 +1,33 @@
 .page {
   display: grid;
   grid-template-columns: 3fr 1fr;
-  grid-template-rows: auto min-content auto;
   gap: 1rem 1rem;
-  grid-template-areas:
-    "body aside"
-    "switcher switcher"
-    "selection selection";
+  grid-template-areas: "body aside";
 }
 
-article.biography {
+.profile-tabs {
   grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
 
-  header.biography-header {
-    grid-area: header;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    align-items: baseline;
+header.biography-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: baseline;
 
-    .bio-name {
-      font-size: 3rem;
-      font-weight: 1000;
-      margin: 0;
-    }
-
-    .bio-pronouns {
-      font-size: 2rem;
-      opacity: 0.33;
-    }
+  .bio-name {
+    font-size: 3rem;
+    font-weight: 1000;
+    margin: 0;
   }
 
-  section.biography-body {
-
+  .bio-pronouns {
+    font-size: 2rem;
+    opacity: 0.33;
   }
 }
 
@@ -73,11 +68,6 @@ article.biography {
 
 }
 
-.selectable-button-row { grid-area: switcher; }
-
-.selection-output {
-  grid-area: selection;
-}
 
 .profile-card {
   ---shadow-color: 220deg 100% 60%;

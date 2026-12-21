@@ -1,0 +1,210 @@
+<section class="cva-page">
+  <app-admin-nav active="cv">
+    <a mat-stroked-button routerLink="/admin/cv">← Versions</a>
+  </app-admin-nav>
+
+  <div class="head">
+    <h1>Personal details</h1>
+    <div class="pusher"></div>
+    @if (dirty()) {
+      <span class="state unsaved">Unsaved changes</span>
+    } @else if (savedAt()) {
+      <span class="state">Saved</span>
+    }
+    <button mat-flat-button type="button" [disabled]="saving() || !dirty()" (click)="save()">
+      {{ saving() ? 'Saving…' : 'Save' }}
+    </button>
+  </div>
+
+  @if (error(); as message) {
+    <div class="cva-error" role="alert">{{ message }}</div>
+  }
+
+  @if (loading()) {
+    <p>Loading…</p>
+  } @else {
+    @let b = basics();
+
+    <section class="block">
+      <h2>Identity</h2>
+      <div class="cva-grid">
+        <label class="cva-field">
+          <span>Full name</span>
+          <input type="text" [ngModel]="b.fullName" (ngModelChange)="set('fullName', $event)" />
+        </label>
+        <label class="cva-field">
+          <span>Headline</span>
+          <input type="text" placeholder="Software Engineer" [ngModel]="b.headline" (ngModelChange)="set('headline', $event)" />
+        </label>
+        <label class="cva-field">
+          <span>Pronouns</span>
+          <input type="text" [ngModel]="b.pronouns" (ngModelChange)="set('pronouns', $event)" />
+        </label>
+        <label class="cva-field">
+          <span>Location</span>
+          <input type="text" [ngModel]="b.location" (ngModelChange)="set('location', $event)" />
+        </label>
+        <label class="cva-field wide">
+          <span>Default summary (markdown) — used by any summary section that doesn't write its own</span>
+          <textarea rows="5" [ngModel]="b.summary" (ngModelChange)="set('summary', $event)"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Contacts</h2>
+      <p class="note">
+        Private versions show every contact. The public CV only shows the ones marked public, and new contacts start
+        private.
+      </p>
+      <div class="cva-repeat">
+        @for (c of b.contacts; track c.id) {
+          <div class="cva-card">
+            <button mat-icon-button class="remove" type="button" aria-label="Remove contact" (click)="remove('contacts', c.id)">
+              <mat-icon>close</mat-icon>
+            </button>
+            <div class="row-grid">
+              <label class="cva-field">
+                <span>Type</span>
+                <select [ngModel]="c.type" (ngModelChange)="edit('contacts', c.id, { type: $event })">
+                  @for (t of types; track t) {
+                    <option [value]="t">{{ t }}</option>
+                  }
+                </select>
+              </label>
+              <label class="cva-field">
+                <span>Label (optional)</span>
+                <input type="text" [ngModel]="c.label" (ngModelChange)="edit('contacts', c.id, { label: $event })" />
+              </label>
+              <label class="cva-field">
+                <span>Shown text</span>
+                <input type="text" [ngModel]="c.value" (ngModelChange)="edit('contacts', c.id, { value: $event })" />
+              </label>
+              <label class="cva-field">
+                <span>Link (optional)</span>
+                <input type="url" [ngModel]="c.url" (ngModelChange)="edit('contacts', c.id, { url: $event })" />
+              </label>
+              <label class="cva-check">
+                <input type="checkbox" [checked]="c.isPublic" (change)="edit('contacts', c.id, { isPublic: $any($event.target).checked })" />
+                Show on the public CV
+              </label>
+            </div>
+          </div>
+        }
+        <button mat-stroked-button class="add" type="button" (click)="addContact()">Add contact</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Education</h2>
+      <div class="cva-repeat">
+        @for (e of b.education; track e.id) {
+          <div class="cva-card">
+            <button mat-icon-button class="remove" type="button" aria-label="Remove education" (click)="remove('education', e.id)">
+              <mat-icon>close</mat-icon>
+            </button>
+            <div class="row-grid">
+              <label class="cva-field">
+                <span>School</span>
+                <input type="text" [ngModel]="e.school" (ngModelChange)="edit('education', e.id, { school: $event })" />
+              </label>
+              <label class="cva-field">
+                <span>Degree</span>
+                <input type="text" [ngModel]="e.degree" (ngModelChange)="edit('education', e.id, { degree: $event })" />
+              </label>
+              <label class="cva-field">
+                <span>Field</span>
+                <input type="text" [ngModel]="e.field" (ngModelChange)="edit('education', e.id, { field: $event })" />
+              </label>
+              <label class="cva-field">
+                <span>Location</span>
+                <input type="text" [ngModel]="e.location" (ngModelChange)="edit('education', e.id, { location: $event })" />
+              </label>
+              <label class="cva-field">
+                <span>Start (YYYY or YYYY-MM)</span>
+                <input type="text" [ngModel]="e.startDate" (ngModelChange)="edit('education', e.id, { startDate: $event })" />
+              </label>
+              <label class="cva-field">
+                <span>End</span>
+                <input type="text" [ngModel]="e.endDate" (ngModelChange)="edit('education', e.id, { endDate: $event })" />
+              </label>
+              <label class="cva-field">
+                <span>GPA</span>
+                <input type="text" [ngModel]="e.gpa" (ngModelChange)="edit('education', e.id, { gpa: $event })" />
+              </label>
+              <label class="cva-field">
+                <span>Notes</span>
+                <input type="text" [ngModel]="e.notes" (ngModelChange)="edit('education', e.id, { notes: $event })" />
+              </label>
+              <label class="cva-check">
+                <input type="checkbox" [checked]="e.isPublic" (change)="edit('education', e.id, { isPublic: $any($event.target).checked })" />
+                Show on the public CV
+              </label>
+            </div>
+          </div>
+        }
+        <button mat-stroked-button class="add" type="button" (click)="addEducation()">Add education</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Certifications</h2>
+      <div class="cva-repeat">
+        @for (c of b.certifications; track c.id) {
+          <div class="cva-card">
+            <button mat-icon-button class="remove" type="button" aria-label="Remove certification" (click)="remove('certifications', c.id)">
+              <mat-icon>close</mat-icon>
+            </button>
+            <div class="row-grid">
+              <label class="cva-field">
+                <span>Name</span>
+                <input type="text" [ngModel]="c.name" (ngModelChange)="edit('certifications', c.id, { name: $event })" />
+              </label>
+              <label class="cva-field">
+                <span>Issuer</span>
+                <input type="text" [ngModel]="c.issuer" (ngModelChange)="edit('certifications', c.id, { issuer: $event })" />
+              </label>
+              <label class="cva-field">
+                <span>Date (YYYY or YYYY-MM)</span>
+                <input type="text" [ngModel]="c.date" (ngModelChange)="edit('certifications', c.id, { date: $event })" />
+              </label>
+              <label class="cva-field">
+                <span>Link</span>
+                <input type="url" [ngModel]="c.url" (ngModelChange)="edit('certifications', c.id, { url: $event })" />
+              </label>
+              <label class="cva-check">
+                <input type="checkbox" [checked]="c.isPublic" (change)="edit('certifications', c.id, { isPublic: $any($event.target).checked })" />
+                Show on the public CV
+              </label>
+            </div>
+          </div>
+        }
+        <button mat-stroked-button class="add" type="button" (click)="addCertification()">Add certification</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Languages</h2>
+      <div class="cva-repeat">
+        @for (l of b.languages; track l.id) {
+          <div class="cva-card">
+            <button mat-icon-button class="remove" type="button" aria-label="Remove language" (click)="remove('languages', l.id)">
+              <mat-icon>close</mat-icon>
+            </button>
+            <div class="row-grid">
+              <label class="cva-field">
+                <span>Language</span>
+                <input type="text" [ngModel]="l.name" (ngModelChange)="edit('languages', l.id, { name: $event })" />
+              </label>
+              <label class="cva-field">
+                <span>Level</span>
+                <input type="text" placeholder="Native, C1…" [ngModel]="l.level" (ngModelChange)="edit('languages', l.id, { level: $event })" />
+              </label>
+            </div>
+          </div>
+        }
+        <button mat-stroked-button class="add" type="button" (click)="addLanguage()">Add language</button>
+      </div>
+    </section>
+  }
+</section>

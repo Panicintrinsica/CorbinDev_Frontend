@@ -1,0 +1,46 @@
+.cv-page {
+  padding: 1rem 1rem 3rem;
+}
+
+.cv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  max-width: 1000px;
+  margin: 0 auto 1.25rem;
+
+  .cv-toolbar-title {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: 0.75rem;
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+  }
+
+  .cv-pages {
+    opacity: 0.6;
+    font-size: 0.9rem;
+  }
+
+  .cv-paper button.active {
+    color: var(--accent);
+    font-weight: 700;
+  }
+}
+
+.cv-message {
+  padding: 3rem 0;
+  text-align: center;
+  opacity: 0.7;
+}
+
+@media print {
+  .cv-page {
+    padding: 0;
+  }
+}
